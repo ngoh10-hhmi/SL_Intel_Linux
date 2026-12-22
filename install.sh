@@ -637,6 +637,8 @@ cmd_status() {
   # the speaker processing lives in the user's PipeWire session, which root cannot see
   if [ "$(id -u)" = 0 ]; then echo "  audio: per user; run ./install.sh status without sudo to see the speaker processing"
   else "$D/audio/install.sh" status 2>/dev/null | sed 's/^/  /' || true; fi
+  # KDE only: the three-finger Overview effect is per user as well
+  if [ "$(id -u)" != 0 ] && [ "${XDG_CURRENT_DESKTOP:-}" = KDE ]; then "$D/kwin/install.sh" status 2>/dev/null | sed 's/^/  /' || true; fi
 }
 
 # A step of "all" that the steps after it do not need. One that ends early (cmd_libcamera does, for a
@@ -662,6 +664,7 @@ audio_next() {
 
 case "${1:-help}" in
   deps) cmd_deps;; kernel) cmd_kernel;; configs) cmd_configs;; iptsd) cmd_iptsd;; libcamera) cmd_libcamera;; vte) cmd_vte;; gui) cmd_gui;; status) cmd_status;;
+  kwin) shift; exec "$D/kwin/install.sh" "$@";;
   audio) shift; exec "$D/audio/install.sh" "$@";;
   firmware) shift; exec "$D/firmware/sl7-firmware" "$@";;
   all) cmd_deps; SKIP_REGEN=1 cmd_configs; cmd_kernel; step iptsd cmd_iptsd; step libcamera cmd_libcamera; step gui cmd_gui; echo

@@ -2611,6 +2611,52 @@ Microsoft's chain does not. The only way to more loudness would be gain in front
 peaks unchanged, dynamic material up to 5 dB louder, dense music more compressed at the top, average
 power up. Decision (user): "leave the audio tuning as it is".
 
+## 2026-12-22: three-finger Overview on KDE Plasma 6 (`./install.sh kwin`)
+
+The repository was written for GNOME; this machine runs KDE Plasma 6.8.4 on Wayland (KWin 6.8.4). The user
+dislikes four-finger gestures and wanted three-finger swipes for Overview, preferably without rebuilding
+KWin.
+
+What KWin 6.8.4 does (read in the v6.8.4 sources, `src/plugins/overview/overvieweffect.cpp` and
+`src/virtualdesktops.cpp`; no setting exists for any of it):
+- Overview is a four-finger swipe up and Grid View a four-finger swipe down, registered in compiled code
+  (`addTouchpadSwipeGesture(..., 4)`). No script can change the finger count.
+- Virtual desktops already take three fingers (and four) left/right, and three fingers up/down for
+  vertical desktops. `~/.config/kwinrc` has one desktop (`Number=1`, `Rows=1`), so those swipes did nothing
+  here. This is why three fingers looked dead.
+- Whether iptsd's three-finger swipes reach KWin was not measured (`libinput list-devices` needs the
+  `input` group). It was shown only by the effect below working.
+
+Routes considered: a patched kwin RPM (keeps the animation, but a long build overwritten by every kwin
+update); iptsd reporting three fingers as four (a hack that also removes the real three-finger gestures,
+such as browser back/forward); libinput-gestures or fusuma (discrete shortcuts, no animation, need the
+`input` group); a KWin plugin. Decision (user): the plugin, as it is more portable.
+
+Chosen: Three Finger Overview (github.com/microsoftruinseverything456/KDE-Three-Finger-Overview,
+GPL-2.0-or-later), a declarative KWin effect: its own QML copy of Plasma 6.8.1's Overview screens, fed by
+three-finger swipes, so the view follows the fingers. Three up opens Overview, three down opens Grid View.
+Four fingers, Meta+W, Meta+G and hot corners still use Plasma's. All of its QML was read before it was
+used: no network, process or DBus calls, only QtQuick, Kirigami, KWin and Plasma imports.
+
+- `kwin/install.sh` (`./install.sh kwin`, per user, no sudo): fetches the project at commit `1b5cdab` (a
+  pinned `REV`), installs it with `kpackagetool6`, enables it and loads it through DBus; `status` and
+  `remove` do the opposite. Fedora ships the tool as `qdbus-qt6`, not `qdbus6`: the first run stopped on
+  that, and the script now takes either.
+- README: a row in the table of parts. `status` shows the effect on KDE as a user; `uninstall.sh` names
+  `./kwin/install.sh remove`.
+- Not part of `all`: it is KDE-only and per user, like `audio`.
+
+Limits (from the project): it is a copy of Overview as of Plasma 6.8.1, so a later Plasma that changes
+Overview does not change it, and it uses KWin's private QML parts, which an update could break (then bump
+`REV`). With more than one desktop row KWin keeps three-finger up/down for row switching and the effect
+leaves those swipes alone; with one row, as here, it works.
+
+Checked: both scripts pass `bash -n`; the install ran on this machine and KWin reports the effect loaded.
+The user tried it: "looks okay". Not done: the swipe feel. `MultiFingerStartTravel = 4.0` and
+`MultiFingerStartScale = 2.0` in `99-surface-laptop-7-touchpad.conf` were tuned for GNOME Shell's 1.5 mm
+swipe threshold and may need retuning for KWin; the user wants to tune what the gesture does once it is
+called, and that is the next step.
+
 ## 2026-12-23: the touchpad dead after a boot, the click still ticking; the pad's firmware had reset itself; `sl7-touchpad-revive`
 
 Report: "today's dnf update broke the touchpad. The haptics are still working, but tracking/pointing is dead."

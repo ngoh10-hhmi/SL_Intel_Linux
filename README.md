@@ -35,6 +35,7 @@ The parts, one by one:
 | `sudo ./install.sh libcamera` | Patched libcamera 0.7.2 and the camera tuning |
 | `sudo ./install.sh gui` | `sl7-settings`, the settings window |
 | `./install.sh audio` | The second step, after the reboot, per user and without sudo: Microsoft's speaker tuning, run by PipeWire |
+| `./install.sh kwin` | Optional, KDE Plasma 6.8 on Wayland, per user and without sudo: Overview and Grid View on three-finger swipes (KWin hardcodes four) |
 | `sudo ./install.sh vte` | Optional, Fedora: touchpad scrolling in terminal programs |
 | `./install.sh status` | Nothing: reports what is installed and active (no root) |
 
