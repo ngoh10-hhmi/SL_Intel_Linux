@@ -2652,10 +2652,14 @@ Overview does not change it, and it uses KWin's private QML parts, which an upda
 leaves those swipes alone; with one row, as here, it works.
 
 Checked: both scripts pass `bash -n`; the install ran on this machine and KWin reports the effect loaded.
-The user tried it: "looks okay". Not done: the swipe feel. `MultiFingerStartTravel = 4.0` and
-`MultiFingerStartScale = 2.0` in `99-surface-laptop-7-touchpad.conf` were tuned for GNOME Shell's 1.5 mm
-swipe threshold and may need retuning for KWin; the user wants to tune what the gesture does once it is
-called, and that is the next step.
+The user tried it: "looks okay".
+
+The swipe feel (2026-12-23): the user compared the three-finger swipe with Plasma's own four-finger one
+and found them identical. `MultiFingerStartTravel = 4.0` and `MultiFingerStartScale = 2.0` in
+`99-surface-laptop-7-touchpad.conf` were tuned for GNOME Shell's 1.5 mm swipe threshold; they stay as they
+are under KWin. Decision (user): no retuning for now. Not measured: this is the user's impression, there
+is no recording of a swipe under KWin. If swipes later start late or start by accident, those two values
+are where to look.
 
 ## 2026-12-23: the touchpad dead after a boot, the click still ticking; the pad's firmware had reset itself; `sl7-touchpad-revive`
 
